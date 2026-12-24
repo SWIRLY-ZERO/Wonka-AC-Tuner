@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wonka AC Tuner — Street &amp; VDC 6.0 Setup Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            neon: {
+              bg: '#070612',
+              panel: '#0e0c1f',
+              card: '#14112b',
+              border: '#26214a',
+              cyan: '#00f0ff',
+              pink: '#ff2a85',
+              purple: '#9d4edd',
+              gold: '#fbbf24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070612;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 42, 133, 0.10), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(0, 240, 255, 0.10), transparent 38%),
+        linear-gradient(180deg, rgba(7, 6, 18, 0.96), rgba(7, 6, 18, 1));
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    /* Custom sleek range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1f1a3d;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00f0ff;
+      border: 2px solid #070612;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.75);
+      cursor: pointer;
+    }
+    input[type="range"].pink-slider::-webkit-slider-thumb {
+      background: #ff2a85;
+      box-shadow: 0 0 10px rgba(255, 42, 133, 0.75);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0817;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2452;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+    }
+
+    .neon-card {
+      background: rgba(14, 12, 31, 0.88);
+      border: 1px solid #26214a;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .neon-glow-cyan {
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+    }
+    .neon-glow-pink {
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.25);
+    }
+    .pulse-highlight {
+      animation: pulseBorder 1.8s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: #ff2a85; box-shadow: 0 0 12px rgba(255, 42, 133, 0.45); }
+      50% { border-color: #00f0ff; box-shadow: 0 0 18px rgba(0, 240, 255, 0.55); }
+    }
+    .glass-nav {
+      background: rgba(14, 12, 31, 0.72);
+      border: 1px solid rgba(38, 33, 74, 0.9);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+    }
+    .setup-panel {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .setup-panel:hover {
+      border-color: rgba(0, 240, 255, 0.32);
+    }
+    .filter-pill.active {
+      background: rgba(0, 240, 255, 0.16);
+      color: #00f0ff;
+      border-color: rgba(0, 240, 255, 0.5);
+    }
+
+    /* Black Cat (Traditional Black, Green & Yellow) Theme */
+    body.theme-blackcat {
+      background-color: #050505;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(34, 197, 94, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(250, 204, 21, 0.10), transparent 36%),
+        linear-gradient(180deg, rgba(5, 5, 5, 0.96), rgba(5, 5, 5, 1));
+      color: #f4f4f5;
+    }
+    body.theme-blackcat header {
+      background: rgba(5, 5, 5, 0.95);
+      border-color: #1f2e1f;
+    }
+    body.theme-blackcat .neon-card,
+    body.theme-blackcat .glass-nav {
+      background: rgba(11, 13, 11, 0.94);
+      border-color: #243324;
+    }
+    body.theme-blackcat .setup-panel:hover {
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+    body.theme-blackcat .text-neon-cyan {
+      color: #22c55e;
+    }
+    body.theme-blackcat .text-neon-pink {
+      color: #facc15;
+    }
+    body.theme-blackcat .bg-neon-cyan {
+      background-color: #16a34a;
+    }
+    body.theme-blackcat .bg-neon-pink {
+      background-color: #eab308;
+    }
+    body.theme-blackcat .border-neon-border {
+      border-color: #243324;
+    }
+    body.theme-blackcat .filter-pill.active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #22c55e;
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+    body.theme-blackcat input[type="range"] {
+      background: #1a241a;
+    }
+    body.theme-blackcat input[type="range"]::-webkit-slider-thumb {
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+    }
+    body.theme-blackcat .neon-glow-cyan {
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.25);
+    }
+    body.theme-blackcat .neon-glow-pink {
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
+    }
+
+    /* Midnight Blue Theme */
+    body.theme-midnight {
+      background-color: #030712;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.12), transparent 38%),
+        linear-gradient(180deg, rgba(3, 7, 18, 0.96), rgba(3, 7, 18, 1));
+    }
+    body.theme-midnight .neon-card,
+    body.theme-midnight .glass-nav {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: #1e293b;
+    }
+    body.theme-midnight .border-neon-border {
+      border-color: #1e293b;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-neon-pink/30 selection:text-white">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-40 border-b border-neon-border bg-neon-bg/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-neon-pink to-neon-cyan p-[1px] neon-glow-cyan">
+          <div class="w-full h-full rounded-[7px] bg-neon-bg flex items-center justify-center font-mono font-extrabold text-sm text-white">
+            AC
+          </div>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-2">
+            WONKA AC TUNER
+          </h1>
+          <p class="font-mono text-[10px] text-zinc-400">Street CM Spec • VDC 6.0 Pro Pack • Moza R9 FFB</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex p-1 rounded-xl bg-neon-panel border border-neon-border">
+          <button id="mode-btn-street" type="button" onclick="setMode('street')"
+            class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition bg-neon-pink/20 text-white border border-neon-pink/60">
+            Street (CM Spec)
+          </button>
+          <button id="mode-btn-pro" type="button" onclick="setMode('pro')"
+            class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition text-zinc-400 hover:text-white">
+            Pro (VDC 6.0)
+          </button>
+        </div>
+
+        <button id="header-btn-moza" data-tab="moza" type="button" onclick="setTab('moza')"
+          class="tab-btn px-3.5 py-2 rounded-xl font-mono text-[11px] font-extrabold uppercase tracking-wider transition text-white bg-gradient-to-r from-neon-pink/30 via-neon-purple/25 to-neon-cyan/30 hover:from-neon-pink/45 hover:to-neon-cyan/45 border border-neon-cyan/70 shadow-[0_0_16px_rgba(0,240,255,0.35)] hover:shadow-[0_0_22px_rgba(255,42,133,0.45)] flex items-center gap-1.5">
+          <span class="text-neon-cyan text-xs">⚡</span> Moza R9 FFB
+        </button>
+
+        <button type="button" onclick="copySetupMarkdown()"
+          class="px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider bg-neon-cyan/15 hover:bg-neon-cyan/25 text-neon-cyan border border-neon-cyan/50 transition neon-glow-cyan">
+          Copy .MD
+        </button>
+
+        <select id="theme-select" onchange="setTheme(this.value)" title="Color Scheme"
+          class="bg-neon-panel border border-neon-border focus:border-neon-cyan rounded-xl px-2.5 py-2 font-mono text-[11px] font-bold uppercase text-white outline-none cursor-pointer transition">
+          <option value="neon">Theme: Neon</option>
+          <option value="blackcat">Theme: Black Cat</option>
+          <option value="midnight">Theme: Midnight</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT SIDEBAR: CHASSIS & TUNING INPUTS -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 lg:sticky lg:top-20">
+
+      <!-- Active Car Summary Card -->
+      <div class="neon-card rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">Active Spec</span>
+          <span id="sidebar-mode-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-neon-pink/20 border border-neon-pink/50 text-neon-pink uppercase">
+            Street CM
+          </span>
+        </div>
+        <div id="sidebar-car-name" class="text-sm font-bold text-white truncate">Street Car Baseline</div>
+        <div id="sidebar-car-meta" class="font-mono text-[10px] text-zinc-400 mt-0.5">CG STREETS • 3.75 Final • 100/100/100 Diff</div>
+      </div>
+
+      <!-- Sliders Card -->
+      <div class="neon-card rounded-2xl p-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-neon-border pb-2">
+          <h2 class="font-mono text-[11px] font-bold uppercase tracking-widest text-neon-cyan">/// Quick Tune</h2>
+          <button type="button" onclick="resetDefaults()" class="font-mono text-[10px] text-zinc-400 hover:text-neon-pink transition">
+            Reset
+          </button>
+        </div>
+
+        <!-- Style / Tandem Bias -->
+        <div>
+          <div class="flex justify-between font-mono text-[11px] mb-1.5">
+            <span id="style-label" class="text-zinc-300">Driving Feel</span>
+            <span id="style-val" class="text-neon-cyan font-bold">Balanced</span>
+          </div>
+          <input id="style-slider" type="range" min="0" max="100" value="50" oninput="updateCalculations()" class="w-full" />
+          <div class="flex justify-between font-mono text-[9px] text-zinc-500 mt-1">
+            <span id="style-left">Smooth / Flow</span>
+            <span id="style-right">Snappy / Chase</span>
+          </div>
+          <div id="qt-style-info" class="mt-2 p-2.5 rounded-lg bg-black/50 border border-neon-border font-sans text-[10px] leading-snug text-zinc-300">
+            <!-- Populated by updateCalculations() -->
+          </div>
+        </div>
+
+        <!-- Grip Level -->
+        <div>
+          <div class="flex justify-between font-mono text-[11px] mb-1.5">
+            <span class="text-zinc-300">Surface / Track Grip</span>
+            <span id="grip-val" class="text-neon-pink font-bold uppercase">Low</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-grip="low" onclick="setGrip('low')" class="grip-btn py-1.5 rounded-lg font-mono text-[10px] font-bold border border-neon-pink bg-neon-pink/20 text-white transition">LOW</button>
+            <button type="button" data-grip="med" onclick="setGrip('med')" class="grip-btn py-1.5 rounded-lg font-mono text-[10px] font-bold border border-neon-border bg-black/40 text-zinc-400 hover:text-white transition">MED</button>
+            <button type="button" data-grip="high" onclick="setGrip('high')" class="grip-btn py-1.5 rounded-lg font-mono text-[10px] font-bold border border-neon-border bg-black/40 text-zinc-400 hover:text-white transition">HIGH</button>
+          </div>
+          <div id="qt-grip-info" class="mt-2 p-2.5 rounded-lg bg-black/50 border border-neon-border font-sans text-[10px] leading-snug text-zinc-300">
+            <!-- Populated by updateCalculations() -->
+          </div>
+        </div>
+
+        <!-- Live Suggestion Box -->
+        <div id="qt-suggestion-box" class="p-3 rounded-xl bg-gradient-to-br from-neon-cyan/10 to-neon-pink/10 border border-neon-cyan/40 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[9px] font-bold uppercase tracking-widest text-neon-cyan">/// Smart Suggestion</span>
+            <span id="qt-sug-badge" class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-neon-cyan/20 text-neon-cyan font-bold">RECOMMENDED</span>
+          </div>
+          <div id="qt-sug-title" class="font-mono text-[11px] font-bold text-white">Balanced Street Baseline</div>
+          <p id="qt-sug-why" class="font-sans text-[10px] text-zinc-300 leading-relaxed"></p>
+        </div>
+
+        <!-- Pro-only Tire Size Controls -->
+        <div id="sidebar-pro-tires" class="hidden flex-col gap-3 pt-3 border-t border-neon-border">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-neon-gold">/// VDC 6.0 Tire Sizes</div>
+          <div>
+            <label for="sidebar-front-tire" class="block font-mono text-[10px] text-zinc-400 mb-1">Front Tire Size</label>
+            <select id="sidebar-front-tire" onchange="setProTire('front', this.value)"
+              class="w-full bg-neon-bg border border-neon-border focus:border-neon-cyan rounded-lg px-2.5 py-2 font-mono text-xs text-white outline-none">
+              <option value="235/40R17">235/40R17</option>
+              <option value="245/40R17">245/40R17</option>
+              <option value="255/35R18" selected>255/35R18</option>
+              <option value="265/35R18">265/35R18</option>
+              <option value="275/35R18">275/35R18</option>
+            </select>
+          </div>
+          <div>
+            <label for="sidebar-rear-tire" class="block font-mono text-[10px] text-zinc-400 mb-1">Rear Tire Size</label>
+            <select id="sidebar-rear-tire" onchange="setProTire('rear', this.value)"
+              class="w-full bg-neon-bg border border-neon-border focus:border-neon-pink rounded-lg px-2.5 py-2 font-mono text-xs text-white outline-none">
+              <option value="265/35R18">265/35R18</option>
+              <option value="275/35R18">275/35R18</option>
+              <option value="285/35R18">285/35R18</option>
+              <option value="295/35R18" selected>295/35R18</option>
+              <option value="305/30R19">305/30R19</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Troubleshooting Quick Diagnostic -->
+      <div class="neon-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="font-mono text-[11px] font-bold uppercase tracking-widest text-neon-pink">/// Diagnose Handling</h2>
+          <button id="diag-clear-btn" type="button" onclick="clearDiagnosis()" class="hidden font-mono text-[10px] text-zinc-400 hover:text-neon-cyan transition">
+            Clear ×
+          </button>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <button type="button" onclick="diagnose('sluggish')" class="text-left px-3 py-2 rounded-lg bg-black/40 hover:bg-neon-cyan/10 border border-neon-border hover:border-neon-cyan/50 font-mono text-[10px] text-zinc-300 hover:text-white transition">
+            Sluggish Transitions →
+          </button>
+          <button type="button" onclick="diagnose('snap')" class="text-left px-3 py-2 rounded-lg bg-black/40 hover:bg-neon-pink/10 border border-neon-border hover:border-neon-pink/50 font-mono text-[10px] text-zinc-300 hover:text-white transition">
+            Snaps / Spins Out →
+          </button>
+          <button type="button" onclick="diagnose('understeer')" class="text-left px-3 py-2 rounded-lg bg-black/40 hover:bg-neon-cyan/10 border border-neon-border hover:border-neon-cyan/50 font-mono text-[10px] text-zinc-300 hover:text-white transition">
+            Front Washes Out →
+          </button>
+        </div>
+        <div id="diag-tip" class="hidden mt-3 p-2.5 rounded-lg bg-neon-cyan/10 border border-neon-cyan/40 font-mono text-[10px] text-cyan-100 leading-relaxed"></div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT AREA -->
+    <main class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+      <!-- ORGANIZED NAVIGATION TABS -->
+      <nav class="glass-nav rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button data-tab="all" onclick="setTab('all')" class="tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition">
+            Overview
+          </button>
+          <button data-tab="tyres" onclick="setTab('tyres')" class="tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition">
+            Tyres
+          </button>
+          <button data-tab="alignment" onclick="setTab('alignment')" class="tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition">
+            Alignment
+          </button>
+          <button data-tab="suspension" onclick="setTab('suspension')" class="tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition">
+            Suspension
+          </button>
+          <button data-tab="dampers" onclick="setTab('dampers')" class="tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition">
+            Dampers
+          </button>
+          <button data-tab="drivetrain" onclick="setTab('drivetrain')" class="tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition">
+            Drivetrain
+          </button>
+        </div>
+        <button id="tab-btn-vdc-cars" data-tab="vdc-cars" onclick="setTab('vdc-cars')" class="tab-btn hidden px-3.5 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider text-neon-gold border border-neon-gold/40 bg-neon-gold/10 hover:bg-neon-gold/20 hover:text-white transition">
+          VDC 6.0 Cars (30)
+        </button>
+      </nav>
+
+      <!-- PANELS GRID -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- 1. TYRES PANEL -->
+        <section id="panel-tyres" data-section="tyres" class="setup-panel neon-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-neon-border pb-2.5">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              <span class="text-neon-cyan">///</span> Tyres &amp; Pressures
+            </h3>
+            <span id="out-compound" class="font-mono text-[10px] px-2 py-0.5 rounded bg-neon-cyan/15 border border-neon-cyan/40 text-neon-cyan font-bold">
+              CG STREETS
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-mono text-[10px] text-zinc-400">FRONT (LF / RF)</span>
+                <span id="out-size-f-badge" class="hidden font-mono text-[9px] text-neon-cyan font-bold">255/35R18</span>
+              </div>
+              <div id="out-press-f" class="font-mono text-2xl font-bold text-white">24 <span class="text-xs text-zinc-400">psi</span></div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-mono text-[10px] text-zinc-400">REAR (LR / RR)</span>
+                <span id="out-size-r-badge" class="hidden font-mono text-[9px] text-neon-pink font-bold">295/35R18</span>
+              </div>
+              <div id="out-press-r" class="font-mono text-2xl font-bold text-neon-pink">30 <span class="text-xs text-zinc-400">psi</span></div>
+            </div>
+          </div>
+
+          <!-- Inline Pro Tire Size Controls -->
+          <div id="panel-pro-tires" class="hidden grid grid-cols-2 gap-3 pt-2 border-t border-neon-border">
+            <div>
+              <label for="panel-front-tire" class="block font-mono text-[10px] text-zinc-400 mb-1">Front Size</label>
+              <select id="panel-front-tire" onchange="setProTire('front', this.value)"
+                class="w-full bg-neon-bg border border-neon-border rounded-lg px-2 py-1.5 font-mono text-xs text-white">
+                <option value="235/40R17">235/40R17</option>
+                <option value="245/40R17">245/40R17</option>
+                <option value="255/35R18" selected>255/35R18</option>
+                <option value="265/35R18">265/35R18</option>
+                <option value="275/35R18">275/35R18</option>
+              </select>
+            </div>
+            <div>
+              <label for="panel-rear-tire" class="block font-mono text-[10px] text-zinc-400 mb-1">Rear Size</label>
+              <select id="panel-rear-tire" onchange="setProTire('rear', this.value)"
+                class="w-full bg-neon-bg border border-neon-border rounded-lg px-2 py-1.5 font-mono text-xs text-white">
+                <option value="265/35R18">265/35R18</option>
+                <option value="275/35R18">275/35R18</option>
+                <option value="285/35R18">285/35R18</option>
+                <option value="295/35R18" selected>295/35R18</option>
+                <option value="305/30R19">305/30R19</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ALIGNMENT PANEL -->
+        <section id="panel-alignment" data-section="alignment" class="setup-panel neon-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-neon-border pb-2.5">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              <span class="text-neon-pink">///</span> Alignment
+            </h3>
+            <span class="font-mono text-[10px] text-zinc-400">CM Scale</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 font-mono">
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="text-[10px] text-zinc-400">CAMBER FRONT</div>
+              <div id="out-camber-f" class="text-xl font-bold text-neon-cyan mt-0.5">-6.0°</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="text-[10px] text-zinc-400">CAMBER REAR</div>
+              <div id="out-camber-r" class="text-xl font-bold text-white mt-0.5">+1.9°</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="text-[10px] text-zinc-400">TOE FRONT (LF/RF)</div>
+              <div id="out-toe-f" class="text-lg font-bold text-white mt-0.5">-0.15°</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="text-[10px] text-zinc-400">TOE REAR (LR/RR)</div>
+              <div id="out-toe-r" class="text-lg font-bold text-neon-pink mt-0.5">+0.05°</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SUSPENSION PANEL -->
+        <section id="panel-suspension" data-section="suspension" class="setup-panel neon-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-neon-border pb-2.5">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              <span class="text-neon-cyan">///</span> Suspensions &amp; ARB
+            </h3>
+            <span class="font-mono text-[10px] text-zinc-400">Stiffness &amp; Height</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 font-mono text-xs">
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="text-[10px] text-zinc-400">ARB FRONT / REAR</div>
+              <div id="out-arb" class="text-base font-bold text-white mt-1">22 / 9</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3">
+              <div class="text-[10px] text-zinc-400">WHEEL RATE F / R</div>
+              <div id="out-wheelrate" class="text-base font-bold text-neon-cyan mt-1">104 / 47</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3 col-span-2 flex items-center justify-between">
+              <span class="text-[10px] text-zinc-400">RIDE HEIGHT (FRONT / REAR)</span>
+              <span id="out-height" class="text-sm font-bold text-neon-pink">-65 / -55 mm</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DRIVETRAIN & GENERIC PANEL -->
+        <section id="panel-drivetrain" data-section="drivetrain" class="setup-panel neon-card rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-neon-border pb-2.5">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              <span class="text-neon-pink">///</span> Drivetrain &amp; Generic
+            </h3>
+            <span id="out-final-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-neon-pink/20 border border-neon-pink/40 text-neon-pink font-bold">
+              FINAL 3.75
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 font-mono">
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3 text-center">
+              <div class="text-[9px] text-zinc-400">DIFF PWR</div>
+              <div id="out-diff-pwr" class="text-lg font-bold text-white mt-0.5">100%</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3 text-center">
+              <div class="text-[9px] text-zinc-400">DIFF CST</div>
+              <div id="out-diff-cst" class="text-lg font-bold text-neon-cyan mt-0.5">100%</div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-3 text-center">
+              <div class="text-[9px] text-zinc-400">PRELOAD</div>
+              <div id="out-diff-pre" class="text-lg font-bold text-neon-pink mt-0.5">100</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+            <div class="bg-black/50 border border-neon-border rounded-xl p-2.5 flex justify-between">
+              <span class="text-zinc-400">Fuel</span>
+              <span id="out-fuel" class="text-white font-bold">8 L</span>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-2.5 flex justify-between">
+              <span class="text-zinc-400">Brake Bias</span>
+              <span id="out-brake-bias" class="text-neon-cyan font-bold">62%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DAMPERS PANEL (FULL WIDTH) -->
+        <section id="panel-dampers" data-section="dampers" class="setup-panel neon-card rounded-2xl p-5 md:col-span-2 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-neon-border pb-2.5">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              <span class="text-neon-cyan">///</span> Dampers (In-Game Clicks)
+            </h3>
+            <span class="font-mono text-[10px] text-zinc-400">AC Setup Order • LF/RF &amp; LR/RR</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <!-- Front Dampers -->
+            <div class="bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-2.5">
+              <div class="text-[11px] font-bold text-neon-cyan uppercase tracking-wider">Front (LF / RF)</div>
+              <div class="flex justify-between"><span>Bump*</span><span id="out-df-bump" class="font-bold text-white">20</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-df-bump" class="h-full bg-neon-cyan transition-all" style="width:62%"></div></div>
+              <div class="flex justify-between"><span>FST Bump*</span><span id="out-df-fbump" class="font-bold text-white">8</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-df-fbump" class="h-full bg-neon-cyan/80 transition-all" style="width:25%"></div></div>
+              <div class="flex justify-between"><span>Rebound*</span><span id="out-df-reb" class="font-bold text-white">26</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-df-reb" class="h-full bg-neon-cyan transition-all" style="width:81%"></div></div>
+              <div class="flex justify-between"><span>FST Rebound*</span><span id="out-df-freb" class="font-bold text-white">14</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-df-freb" class="h-full bg-neon-cyan/80 transition-all" style="width:44%"></div></div>
+            </div>
+            <!-- Rear Dampers -->
+            <div class="bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-2.5">
+              <div class="text-[11px] font-bold text-neon-pink uppercase tracking-wider">Rear (LR / RR)</div>
+              <div class="flex justify-between"><span>Bump*</span><span id="out-dr-bump" class="font-bold text-white">10</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-dr-bump" class="h-full bg-neon-pink transition-all" style="width:31%"></div></div>
+              <div class="flex justify-between"><span>FST Bump*</span><span id="out-dr-fbump" class="font-bold text-white">4</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-dr-fbump" class="h-full bg-neon-pink/80 transition-all" style="width:12%"></div></div>
+              <div class="flex justify-between"><span>Rebound*</span><span id="out-dr-reb" class="font-bold text-white">24</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-dr-reb" class="h-full bg-neon-pink transition-all" style="width:75%"></div></div>
+              <div class="flex justify-between"><span>FST Rebound*</span><span id="out-dr-freb" class="font-bold text-white">19</span></div>
+              <div class="h-1.5 rounded-full bg-neon-border overflow-hidden"><div id="bar-dr-freb" class="h-full bg-neon-pink/80 transition-all" style="width:59%"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MOZA R9 FFB PANEL (FULL WIDTH) -->
+        <section id="panel-moza" data-section="moza" class="setup-panel hidden neon-card rounded-2xl p-5 md:col-span-2 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neon-border pb-3">
+            <div>
+              <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white">
+                <span class="text-neon-cyan">///</span> Moza R9 Pit House &amp; AC FFB
+              </h3>
+              <p class="font-mono text-[10px] text-zinc-400 mt-0.5">Smooth, controllable self-steer tuned for comfortable drifting</p>
+            </div>
+            <!-- Profile Switcher inside Moza -->
+            <div class="inline-flex p-1 rounded-xl bg-black/60 border border-neon-border">
+              <button id="moza-prof-street" type="button" onclick="setMozaProfile('street')" class="px-3 py-1 rounded-lg font-mono text-[10px] font-bold uppercase bg-neon-pink/20 text-white border border-neon-pink/60">
+                Street Cars
+              </button>
+              <button id="moza-prof-pro" type="button" onclick="setMozaProfile('pro')" class="px-3 py-1 rounded-lg font-mono text-[10px] font-bold uppercase text-zinc-400 hover:text-white">
+                Pro Cars (VDC 6.0)
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-tabs mirroring Pit House -->
+          <div class="flex flex-wrap gap-2 border-b border-neon-border pb-2">
+            <button data-moza-sub="settings" onclick="setMozaSubTab('settings')" class="moza-sub-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/50">
+              Settings
+            </button>
+            <button data-moza-sub="eq" onclick="setMozaSubTab('eq')" class="moza-sub-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase text-zinc-400 hover:text-white border border-transparent">
+              FFB Effect Equalizer
+            </button>
+            <button data-moza-sub="curve" onclick="setMozaSubTab('curve')" class="moza-sub-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase text-zinc-400 hover:text-white border border-transparent">
+              Base FFB Curve
+            </button>
+          </div>
+
+          <!-- Sub-panel: Settings -->
+          <div id="moza-sub-settings" class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+            <div class="bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-3">
+              <div class="text-[10px] font-bold text-neon-cyan uppercase">Steering Angle</div>
+              <div>
+                <div class="flex justify-between"><span>Max Angle</span><span id="mz-angle" class="font-bold text-white">900°</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Total lock-to-lock wheel rotation. 900° matches most real drift cars and gives smooth angle modulation.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Soft Limit</span><span class="font-bold text-white">Middle</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Controls how firmly the wheel stops at full lock so it doesn't bounce violently off the bump stop.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Synchronous</span><span class="font-bold text-neon-cyan">ON</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Keeps Pit House rotation synced 1:1 with the car's in-game steering angle in Assetto Corsa.</p>
+              </div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-3">
+              <div class="text-[10px] font-bold text-neon-pink uppercase">Wheelbase Response</div>
+              <div>
+                <div class="flex justify-between"><span>FFB Intensity</span><span id="mz-intensity" class="font-bold text-white">85%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Overall force feedback strength sent to the wheel. Lower it if self-steer feels too heavy to catch.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Max Torque</span><span id="mz-torque" class="font-bold text-white">90%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Caps peak Nm output of the R9 motor to prevent harsh spikes and keep transitions smooth.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Max Wheel Speed</span><span id="mz-speed" class="font-bold text-neon-pink">100%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">How fast the wheel is allowed to spin back on its own during transitions. 100% keeps self-steer snappy.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>FFB Interpolation</span><span id="mz-interp" class="font-bold text-white">1</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Smooths out grainy or notched signals from the sim. 0 = rawest feel, 1 = slightly smoother without lag.</p>
+              </div>
+            </div>
+            <div class="bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-3">
+              <div class="text-[10px] font-bold text-neon-gold uppercase">Base Force Effects</div>
+              <div>
+                <div class="flex justify-between"><span>Natural Damping</span><span id="mz-damp" class="font-bold text-white">25%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Adds controlled weight to calm down steering oscillation when letting go of the wheel mid-drift.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Natural Friction</span><span id="mz-fric" class="font-bold text-white">10%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Simulates mechanical steering-rack resistance so the wheel feels planted instead of floating at center.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Natural Inertia</span><span id="mz-inert" class="font-bold text-white">150%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Adds simulated wheel mass to make fast transitions feel heavier, steadier, and more predictable.</p>
+              </div>
+              <div>
+                <div class="flex justify-between"><span>Wheel Spring</span><span class="font-bold text-white">0%</span></div>
+                <p class="font-sans text-[10px] text-zinc-400 leading-snug mt-0.5">Artificial return-to-center spring. Always keep at 0% so real tire physics drive your self-steer.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel: FFB Effect Equalizer -->
+          <div id="moza-sub-eq" class="hidden bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap justify-between items-center font-mono text-[11px]">
+              <span class="text-neon-cyan font-bold">FFB EFFECT EQUALIZER (ROAD SENSITIVITY: <span id="mz-sens-text">6 / 10</span>)</span>
+              <span class="text-zinc-400">10Hz–60Hz @ 100% | 100Hz @ 0%</span>
+            </div>
+            <div class="w-full h-36 rounded-lg bg-neon-bg border border-neon-border flex items-center justify-center p-2">
+              <svg viewBox="0 0 600 120" class="w-full h-full">
+                <line x1="20" y1="60" x2="580" y2="60" stroke="#26214a" stroke-dasharray="4 4" stroke-width="1" />
+                <path d="M 20 60 L 420 60 C 480 60, 500 105, 570 105" fill="none" stroke="#ff2a85" stroke-width="3" />
+                <circle cx="80" cy="60" r="4" fill="#00f0ff" />
+                <circle cx="160" cy="60" r="4" fill="#00f0ff" />
+                <circle cx="250" cy="60" r="4" fill="#00f0ff" />
+                <circle cx="340" cy="60" r="4" fill="#00f0ff" />
+                <circle cx="420" cy="60" r="4" fill="#00f0ff" />
+                <circle cx="570" cy="105" r="4" fill="#fbbf24" />
+                <text x="70" y="114" fill="#9ca3af" font-size="10" font-family="JetBrains Mono">10Hz</text>
+                <text x="150" y="114" fill="#9ca3af" font-size="10" font-family="JetBrains Mono">15Hz</text>
+                <text x="240" y="114" fill="#9ca3af" font-size="10" font-family="JetBrains Mono">25Hz</text>
+                <text x="330" y="114" fill="#9ca3af" font-size="10" font-family="JetBrains Mono">40Hz</text>
+                <text x="410" y="114" fill="#9ca3af" font-size="10" font-family="JetBrains Mono">60Hz</text>
+                <text x="545" y="114" fill="#fbbf24" font-size="10" font-family="JetBrains Mono">100Hz</text>
+              </svg>
+            </div>
+            <!-- Road Sensitivity Progress Bar -->
+            <div>
+              <div class="w-full h-2.5 rounded-full bg-neon-border overflow-hidden">
+                <div id="mz-sens-bar" class="h-full bg-gradient-to-r from-neon-pink to-neon-cyan transition-all" style="width: 60%;"></div>
+              </div>
+              <div class="flex justify-between font-mono text-[9px] text-zinc-500 mt-1">
+                <span>0 (Smooth)</span>
+                <span>5 (Balanced)</span>
+                <span>10 (Sharp Road Feel)</span>
+              </div>
+              <p class="font-mono text-[10px] text-zinc-400 mt-2 leading-relaxed">
+                This bottom bar tracks <span class="text-white">MOZA Pit House Road Sensitivity (0–10)</span>. Keeping 10–60Hz at 100% preserves real tire load and kerb feel while rolling off 100Hz to 0% removes harsh rattling.
+              </p>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Base FFB Curve -->
+          <div id="moza-sub-curve" class="hidden bg-black/50 border border-neon-border rounded-xl p-4 flex flex-col gap-3">
+            <div class="flex justify-between items-center font-mono text-[11px]">
+              <span class="text-neon-gold font-bold">BASE FFB CURVE (LINEAR 1:1)</span>
+              <span class="text-zinc-400">0→0 | 50→50 | 100→100</span>
+            </div>
+            <div class="w-full h-36 rounded-lg bg-neon-bg border border-neon-border p-2">
+              <svg viewBox="0 0 600 120" class="w-full h-full">
+                <line x1="30" y1="105" x2="570" y2="105" stroke="#26214a" stroke-width="1" />
+                <line x1="30" y1="15" x2="30" y2="105" stroke="#26214a" stroke-width="1" />
+                <line x1="30" y1="105" x2="570" y2="15" stroke="#00f0ff" stroke-width="3" />
+                <circle cx="30" cy="105" r="4" fill="#ff2a85" />
+                <circle cx="300" cy="60" r="4" fill="#ff2a85" />
+                <circle cx="570" cy="15" r="4" fill="#ff2a85" />
+              </svg>
+            </div>
+            <p class="font-sans text-[11px] text-zinc-400 leading-relaxed">
+              Maps incoming game FFB force directly to motor torque. Keeping a <strong class="text-white">straight 1:1 line</strong> ensures subtle front-tire grip changes feel just as accurate at low angle as they do at full lock.
+            </p>
+          </div>
+
+          <!-- Assetto Corsa In-Game FFB Summary -->
+          <div class="bg-gradient-to-br from-neon-pink/10 via-black/60 to-neon-cyan/10 border-2 border-neon-cyan/50 rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-[0_0_24px_rgba(0,240,255,0.12)]">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neon-cyan/30 pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-white">
+                  <span class="text-neon-pink">///</span> Assetto Corsa / CM In-Game FFB
+                </span>
+                <span class="font-mono text-[9px] font-bold px-2 py-0.5 rounded bg-neon-cyan/20 border border-neon-cyan/50 text-neon-cyan uppercase">
+                  Required In-Game
+                </span>
+              </div>
+              <span class="font-mono text-[10px] text-zinc-300">Content Manager → Settings → Assetto Corsa → Controls → Force Feedback</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <!-- Gain -->
+              <div class="bg-black/70 border border-neon-cyan/40 rounded-xl p-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] font-bold text-neon-cyan uppercase">Gain</span>
+                  <strong id="ac-ffb-gain" class="font-mono text-xl font-extrabold text-white">65%</strong>
+                </div>
+                <p class="font-sans text-[10px] text-zinc-300 leading-snug">
+                  Controls overall in-game FFB strength sent from AC to your R9.
+                </p>
+                <div class="font-mono text-[9px] text-zinc-400 pt-1.5 mt-auto border-t border-neon-border leading-snug">
+                  <span class="text-neon-cyan">↑</span> Heavier self-steer<br />
+                  <span class="text-neon-pink">↓</span> Lighter, less clipping
+                </div>
+              </div>
+
+              <!-- Filter -->
+              <div class="bg-black/70 border border-neon-border hover:border-neon-cyan/40 rounded-xl p-3 flex flex-col gap-1.5 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] font-bold text-zinc-200 uppercase">Filter</span>
+                  <strong class="font-mono text-xl font-extrabold text-white">2%</strong>
+                </div>
+                <p class="font-sans text-[10px] text-zinc-300 leading-snug">
+                  Smooths out sharp FFB spikes and rapid steering chatter.
+                </p>
+                <div class="font-mono text-[9px] text-zinc-400 pt-1.5 mt-auto border-t border-neon-border leading-snug">
+                  <span class="text-neon-cyan">↑</span> Smoother, slight lag<br />
+                  <span class="text-neon-pink">↓</span> Crisper, rawer spikes
+                </div>
+              </div>
+
+              <!-- Min Force -->
+              <div class="bg-black/70 border border-neon-border hover:border-neon-cyan/40 rounded-xl p-3 flex flex-col gap-1.5 transition">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] font-bold text-zinc-200 uppercase">Min Force</span>
+                  <strong class="font-mono text-xl font-extrabold text-white">0%</strong>
+                </div>
+                <p class="font-sans text-[10px] text-zinc-300 leading-snug">
+                  Boosts weak center forces. Only meant for gear/belt wheels.
+                </p>
+                <div class="font-mono text-[9px] text-zinc-400 pt-1.5 mt-auto border-t border-neon-border leading-snug">
+                  <span class="text-neon-cyan">↑</span> Oscillates on DD<br />
+                  <span class="text-neon-gold">Keep 0%</span> for Moza R9
+                </div>
+              </div>
+
+              <!-- Road -->
+              <div class="bg-black/70 border border-neon-pink/40 rounded-xl p-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] font-bold text-neon-pink uppercase">Road</span>
+                  <strong id="ac-ffb-road" class="font-mono text-xl font-extrabold text-white">12%</strong>
+                </div>
+                <p class="font-sans text-[10px] text-zinc-300 leading-snug">
+                  Adds canned surface texture, bumps, and kerb rumble to the wheel.
+                </p>
+                <div class="font-mono text-[9px] text-zinc-400 pt-1.5 mt-auto border-t border-neon-border leading-snug">
+                  <span class="text-neon-cyan">↑</span> More bump detail<br />
+                  <span class="text-neon-pink">↓</span> Cleaner tire feel
+                </div>
+              </div>
+
+              <!-- Slip -->
+              <div class="bg-black/70 border border-neon-pink/40 rounded-xl p-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-[10px] font-bold text-neon-pink uppercase">Slip</span>
+                  <strong id="ac-ffb-slip" class="font-mono text-xl font-extrabold text-white">10%</strong>
+                </div>
+                <p class="font-sans text-[10px] text-zinc-300 leading-snug">
+                  Vibrates the wheel as tires approach and break traction.
+                </p>
+                <div class="font-mono text-[9px] text-zinc-400 pt-1.5 mt-auto border-t border-neon-border leading-snug">
+                  <span class="text-neon-cyan">↑</span> Stronger breakaway cue<br />
+                  <span class="text-neon-pink">↓</span> Less artificial buzz
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. VDC 6.0 CAR SELECTOR & DATA.ACD PANEL -->
+        <section id="panel-vdc-cars" data-section="vdc-cars" class="setup-panel hidden neon-card rounded-2xl p-5 md:col-span-2 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neon-border pb-2.5">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2">
+              <span class="text-neon-gold">///</span> VDC 6.0 Pack Roster &amp; data.acd Hub
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="vdc-loaded-count" class="font-mono text-[10px] px-2 py-0.5 rounded bg-neon-gold/15 border border-neon-gold/40 text-neon-gold font-bold">26 / 30 DATA.ACD LOADED</span>
+              <span id="vdc-active-car-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-neon-pink/20 border border-neon-pink/50 text-neon-pink font-bold uppercase">BMW E36 HGK</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            <input id="vdc-car-search" type="text" placeholder="Search VDC 6.0 car (e.g. e36, s15, supra, rx7)..." oninput="renderVdcCarList()"
+              class="flex-1 bg-neon-bg border border-neon-border focus:border-neon-cyan rounded-xl px-3.5 py-2.5 font-mono text-xs text-white outline-none transition" />
+            <div class="inline-flex gap-1 p-1 rounded-xl bg-black/50 border border-neon-border shrink-0">
+              <button type="button" data-vdc-filter="all" onclick="setVdcFilter('all')" class="filter-pill active px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase border border-transparent text-zinc-400 hover:text-white transition">
+                All (30)
+              </button>
+              <button type="button" data-vdc-filter="favorites" onclick="setVdcFilter('favorites')" class="filter-pill px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase border border-transparent text-neon-gold hover:text-white transition">
+                ★ Favorites (<span id="vdc-fav-count">0</span>)
+              </button>
+              <button type="button" data-vdc-filter="loaded" onclick="setVdcFilter('loaded')" class="filter-pill px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase border border-transparent text-zinc-400 hover:text-white transition">
+                Loaded (26)
+              </button>
+              <button type="button" data-vdc-filter="missing" onclick="setVdcFilter('missing')" class="filter-pill px-2.5 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase border border-transparent text-zinc-400 hover:text-white transition">
+                Missing (4)
+              </button>
+            </div>
+          </div>
+
+          <div id="vdc-car-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+            <!-- Populated by renderVdcCarList() -->
+          </div>
+
+          <div id="vdc-acd-detail" class="hidden rounded-xl border border-emerald-400/40 bg-emerald-950/20 p-4">
+            <!-- Populated by renderVdcCarList() when selected car has acdLoaded: true -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-neon-bg border border-neon-cyan text-neon-cyan font-mono text-xs font-bold shadow-[0_0_20px_rgba(0,240,255,0.35)]"></div>
+
+  <script>
+    let currentMode = 'street';
+    let currentGrip = 'low';
+    let currentTab = 'all';
+    let currentTheme = 'neon';
+    let mozaProfile = 'street';
+    let selectedVdcCarId = 'vdc6_bmw_e36_public';
+    let vdcFilter = 'all';
+    let proFrontTire = '255/35R18';
+    let proRearTire = '295/35R18';
+    let latestSetup = {};
+    let toastTimer = null;
+    let favoriteCarIds = [];
+    try {
+      const savedFavs = JSON.parse(localStorage.getItem('wonka_vdc_favorites') || '[]');
+      if (Array.isArray(savedFavs)) favoriteCarIds = savedFavs;
+    } catch (e) {}
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme || 'neon';
+      if (currentTheme === 'blackcar') currentTheme = 'blackcat';
+      document.body.classList.remove('theme-blackcat', 'theme-midnight');
+      if (currentTheme === 'blackcat') {
+        document.body.classList.add('theme-blackcat');
+      } else if (currentTheme === 'midnight') {
+        document.body.classList.add('theme-midnight');
+      }
+      const sel = document.getElementById('theme-select');
+      if (sel && sel.value !== currentTheme) sel.value = currentTheme;
+      try {
+        localStorage.setItem('wonka_ac_theme', currentTheme);
+      } catch (e) {}
+      const label = currentTheme === 'blackcat' ? 'BLACK CAT' : currentTheme === 'midnight' ? 'MIDNIGHT' : 'NEON';
+      showToast(`THEME: ${label}`);
+    }
+
+    const vdcCars = [
+      {
+        id: 'vdc6_bmw_e36_public',
+        name: 'BMW E36 HGK',
+        make: 'BMW',
+        acdLoaded: true,
+        acdData: {
+          mass: 1201,
+          wheelbase: 2.70,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.19,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7400,
+          turboMaxBoost: '1.0 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 22000,
+          arbR: 9000,
+          springRateF: 104064,
+          springRateR: 47387,
+          camberF: -6.0,
+          camberR: 1.9,
+          dampBumpF: 6597,
+          dampFastBumpF: 3770,
+          dampReboundF: 6597,
+          dampFastReboundF: 3299,
+          dampBumpR: 3671,
+          dampFastBumpR: 2203,
+          dampReboundR: 4405,
+          dampFastReboundR: 2570,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/265', 'VDC Semi Slick 245/265', 'VDC Semi Slick 255/265', 'VDC Semi Slick 265/265']
+        }
+      },
+      {
+        id: 'vdc6_bmw_e46_public',
+        name: 'BMW E46 HGK',
+        make: 'BMW',
+        acdLoaded: true,
+        acdData: {
+          mass: 1301,
+          wheelbase: 2.725,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.13,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7400,
+          turboMaxBoost: '1.0 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 22000,
+          arbR: 9000,
+          springRateF: 104064,
+          springRateR: 47387,
+          camberF: -6.0,
+          camberR: 2.1,
+          dampBumpF: 6597,
+          dampFastBumpF: 3770,
+          dampReboundF: 6597,
+          dampFastReboundF: 3299,
+          dampBumpR: 3671,
+          dampFastBumpR: 2203,
+          dampReboundR: 4405,
+          dampFastReboundR: 2570,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_mitsubishi_evo_x_public',
+        name: 'Mitsubishi Lancer Evo X',
+        make: 'Mitsubishi',
+        acdLoaded: true,
+        acdData: {
+          mass: 1202,
+          wheelbase: 2.640,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 4.43,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 9000,
+          turboMaxBoost: 'NA',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 74869,
+          springRateR: 66515,
+          camberF: -4.9,
+          camberR: 1.0,
+          dampBumpF: 6728,
+          dampFastBumpF: 3845,
+          dampReboundF: 6248,
+          dampFastReboundF: 3364,
+          dampBumpR: 4400,
+          dampFastBumpR: 3800,
+          dampReboundR: 6200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/265', 'VDC Semi Slick 245/265', 'VDC Semi Slick 255/265', 'VDC Semi Slick 265/265']
+        }
+      },
+      {
+        id: 'vdc6_nissan_gtr_35_public',
+        name: 'Nissan GT-R R35 DAMD',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.780,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.36,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7800,
+          turboMaxBoost: '1.24 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 68137,
+          springRateR: 68914,
+          camberF: -4.9,
+          camberR: -0.8,
+          dampBumpF: 6731,
+          dampFastBumpF: 3846,
+          dampReboundF: 6250,
+          dampFastReboundF: 3750,
+          dampBumpR: 4440,
+          dampFastBumpR: 3195,
+          dampReboundR: 6389,
+          dampFastReboundR: 3651,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_onevia_public',
+        name: 'Nissan S13 Onevia',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1203,
+          wheelbase: 2.474,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.30,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7800,
+          turboMaxBoost: '1.0 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.3,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/265', 'VDC Semi Slick 245/265', 'VDC Semi Slick 255/265', 'VDC Semi Slick 265/265']
+        }
+      },
+      {
+        id: 'vdc6_nissan_ps13_public',
+        name: 'Nissan PS13 (S13 Silvia)',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1202,
+          wheelbase: 2.474,
+          cgLocation: 0.525,
+          steerLock: 450,
+          finalDrive: 3.91,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 9000,
+          turboMaxBoost: '1.59 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 45,
+          arbF: 25000,
+          arbR: 6000,
+          springRateF: 86485,
+          springRateR: 46289,
+          camberF: -5.8,
+          camberR: 1.0,
+          dampBumpF: 11424,
+          dampFastBumpF: 5813,
+          dampReboundF: 12622,
+          dampFastReboundF: 6813,
+          dampBumpR: 9024,
+          dampFastBumpR: 4829,
+          dampReboundR: 10258,
+          dampFastReboundR: 5890,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/265', 'VDC Semi Slick 245/265', 'VDC Semi Slick 255/265', 'VDC Semi Slick 265/265']
+        }
+      },
+      {
+        id: 'vdc6_nissan_s13_240sx_public',
+        name: 'Nissan S13 240SX (RPS13)',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1303,
+          wheelbase: 2.474,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.91,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 9200,
+          turboMaxBoost: 'NA',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.3,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_s14_kouki_public',
+        name: 'Nissan S14 Kouki',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.525,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.79,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8200,
+          turboMaxBoost: '1.4 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.3,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_s14_zenki_public',
+        name: 'Nissan S14 Zenki',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.525,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.24,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7400,
+          turboMaxBoost: '0.94 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.8,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_s15_public_2jz',
+        name: 'Nissan S15 2JZ',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.525,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.51,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8200,
+          turboMaxBoost: '1.3 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.3,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_s15_public',
+        name: 'Nissan S15 RB28',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.525,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.84,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 9050,
+          turboMaxBoost: '1.6 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.3,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_r33_public',
+        name: 'Nissan Skyline R33',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1301,
+          wheelbase: 2.720,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.57,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8200,
+          turboMaxBoost: '1.4 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.8,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_r34_public',
+        name: 'Nissan Skyline R34',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1201,
+          wheelbase: 2.665,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 4.53,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 9050,
+          turboMaxBoost: '1.6 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 86485,
+          springRateR: 37289,
+          camberF: -4.8,
+          camberR: 1.5,
+          dampBumpF: 7024,
+          dampFastBumpF: 4013,
+          dampReboundF: 6522,
+          dampFastReboundF: 3913,
+          dampBumpR: 3424,
+          dampFastBumpR: 2179,
+          dampReboundR: 4358,
+          dampFastReboundR: 2490,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/265', 'VDC Semi Slick 245/265', 'VDC Semi Slick 255/265', 'VDC Semi Slick 265/265']
+        }
+      },
+      {
+        id: 'vdc6_nissan_z_public',
+        name: 'Nissan Z',
+        make: 'Nissan',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.55,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.57,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7800,
+          turboMaxBoost: '1.241 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 20000,
+          arbR: 8000,
+          springRateF: 83629,
+          springRateR: 55811,
+          camberF: -6.2,
+          camberR: 1.4,
+          dampBumpF: 7195,
+          dampFastBumpF: 7580,
+          dampReboundF: 8394,
+          dampFastReboundF: 9175,
+          dampBumpR: 3477,
+          dampFastBumpR: 4830,
+          dampReboundR: 4250,
+          dampFastReboundR: 6700,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_shelby_supersnake_public',
+        name: 'Shelby Mustang Super Snake',
+        make: 'Ford',
+        acdLoaded: true,
+        acdData: {
+          mass: 1304,
+          wheelbase: 2.721,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.19,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7500,
+          turboMaxBoost: '0.75 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 32000,
+          arbR: 30000,
+          springRateF: 88725,
+          springRateR: 77108,
+          camberF: -6.4,
+          camberR: 0.0,
+          dampBumpF: 7605,
+          dampFastBumpF: 4144,
+          dampReboundF: 7697,
+          dampFastReboundF: 4500,
+          dampBumpR: 10400,
+          dampFastBumpR: 3800,
+          dampReboundR: 13200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_toyota_altezza_public',
+        name: 'Toyota Altezza',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1201,
+          wheelbase: 2.670,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 4.27,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8530,
+          turboMaxBoost: '1.215 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 50,
+          arbF: 25000,
+          arbR: 10000,
+          springRateF: 83303,
+          springRateR: 66515,
+          camberF: -4.9,
+          camberR: 1.0,
+          dampBumpF: 7195,
+          dampFastBumpF: 4197,
+          dampReboundF: 8394,
+          dampFastReboundF: 4197,
+          dampBumpR: 4400,
+          dampFastBumpR: 3800,
+          dampReboundR: 6200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/265', 'VDC Semi Slick 245/265', 'VDC Semi Slick 255/265', 'VDC Semi Slick 265/265']
+        }
+      },
+      {
+        id: 'vdc6_toyota_gr86_public',
+        name: 'Toyota GR86',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1304,
+          wheelbase: 2.575,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.65,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8000,
+          turboMaxBoost: '1.5 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 25000,
+          arbR: 5000,
+          springRateF: 107565,
+          springRateR: 45934,
+          camberF: -5.7,
+          camberR: 2.2,
+          dampBumpF: 8156,
+          dampFastBumpF: 4661,
+          dampReboundF: 7573,
+          dampFastReboundF: 4544,
+          dampBumpR: 3000,
+          dampFastBumpR: 3300,
+          dampReboundR: 5400,
+          dampFastReboundR: 3800,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_toyota_gt86_public',
+        name: 'Toyota GT86',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1304,
+          wheelbase: 2.570,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.57,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8200,
+          turboMaxBoost: '1.3 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 15000,
+          arbR: 8000,
+          springRateF: 107565,
+          springRateR: 45934,
+          camberF: -5.7,
+          camberR: 2.2,
+          dampBumpF: 8156,
+          dampFastBumpF: 4661,
+          dampReboundF: 7573,
+          dampFastReboundF: 4544,
+          dampBumpR: 3000,
+          dampFastBumpR: 3300,
+          dampReboundR: 5400,
+          dampFastReboundR: 3800,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_toyota_jzx100_markii_public',
+        name: 'Toyota Mark II JZX100',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1304,
+          wheelbase: 2.730,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.57,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8200,
+          turboMaxBoost: '1.4 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 50,
+          arbF: 25000,
+          arbR: 10000,
+          springRateF: 83303,
+          springRateR: 66515,
+          camberF: -4.9,
+          camberR: 1.0,
+          dampBumpF: 7195,
+          dampFastBumpF: 4197,
+          dampReboundF: 8394,
+          dampFastReboundF: 4197,
+          dampBumpR: 4400,
+          dampFastBumpR: 3800,
+          dampReboundR: 6200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_toyota_supra_mkiii_public',
+        name: 'Toyota Supra A70 (MKIII)',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.596,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.30,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7800,
+          turboMaxBoost: '1.0 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 20000,
+          arbR: 10000,
+          springRateF: 71981,
+          springRateR: 66515,
+          camberF: -4.1,
+          camberR: 1.0,
+          dampBumpF: 9500,
+          dampFastBumpF: 3434,
+          dampReboundF: 10000,
+          dampFastReboundF: 5089,
+          dampBumpR: 4400,
+          dampFastBumpR: 3800,
+          dampReboundR: 6200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_toyota_supra_mkiv_public',
+        name: 'Toyota Supra MKIV (A80)',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.55,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.51,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8200,
+          turboMaxBoost: '1.3 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 20000,
+          arbR: 10000,
+          springRateF: 71981,
+          springRateR: 66515,
+          camberF: -4.1,
+          camberR: 1.0,
+          dampBumpF: 9500,
+          dampFastBumpF: 3434,
+          dampReboundF: 10000,
+          dampFastReboundF: 5089,
+          dampBumpR: 4400,
+          dampFastBumpR: 3800,
+          dampReboundR: 6200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_toyota_supra_mkv_public',
+        name: 'Toyota Supra MKV (A90)',
+        make: 'Toyota',
+        acdLoaded: true,
+        acdData: {
+          mass: 1304,
+          wheelbase: 2.470,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.69,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8000,
+          turboMaxBoost: '1.5 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 10000,
+          arbR: 10000,
+          springRateF: 106243,
+          springRateR: 69329,
+          camberF: -5.4,
+          camberR: 0.6,
+          dampBumpF: 7424,
+          dampFastBumpF: 4242,
+          dampReboundF: 7375,
+          dampFastReboundF: 3712,
+          dampBumpR: 10400,
+          dampFastBumpR: 3800,
+          dampReboundR: 13200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_bmw_e92_public',
+        name: 'BMW E92 M3',
+        make: 'BMW',
+        acdLoaded: true,
+        acdData: {
+          mass: 1301,
+          wheelbase: 2.760,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.57,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 8000,
+          turboMaxBoost: '1.5 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 10000,
+          arbR: 10000,
+          springRateF: 106243,
+          springRateR: 69329,
+          camberF: -5.4,
+          camberR: 0.6,
+          dampBumpF: 7424,
+          dampFastBumpF: 4242,
+          dampReboundF: 7375,
+          dampFastReboundF: 3712,
+          dampBumpR: 10400,
+          dampFastBumpR: 3800,
+          dampReboundR: 13200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_chevrolet_corvette_c6_public',
+        name: 'Chevrolet Corvette C6',
+        make: 'Chevrolet',
+        acdLoaded: true,
+        acdData: {
+          mass: 1302,
+          wheelbase: 2.685,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 3.13,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 7400,
+          turboMaxBoost: '1.0 bar',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 38,
+          arbF: 30000,
+          arbR: 10000,
+          springRateF: 101802,
+          springRateR: 73488,
+          camberF: -5.1,
+          camberR: 0.4,
+          dampBumpF: 6276,
+          dampFastBumpF: 3661,
+          dampReboundF: 7322,
+          dampFastReboundF: 3661,
+          dampBumpR: 4360,
+          dampFastBumpR: 2775,
+          dampReboundR: 5550,
+          dampFastReboundR: 2775,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_dodge_viper_public',
+        name: 'Dodge Viper GTS',
+        make: 'Dodge',
+        acdLoaded: false,
+        acdData: null
+      },
+      {
+        id: 'vdc6_ford_mustang_rtr_public',
+        name: 'Ford Mustang RTR S650',
+        make: 'Ford',
+        acdLoaded: true,
+        acdData: {
+          mass: 1304,
+          wheelbase: 2.721,
+          cgLocation: 0.52,
+          steerLock: 450,
+          finalDrive: 4.84,
+          diffPower: '100%',
+          diffCoast: '100%',
+          diffPreload: 0,
+          limiter: 9200,
+          turboMaxBoost: 'NA',
+          clutchMaxTorque: 1600,
+          fuel: 10,
+          maxFuel: 42,
+          arbF: 32000,
+          arbR: 30000,
+          springRateF: 88725,
+          springRateR: 77108,
+          camberF: -6.4,
+          camberR: 0.0,
+          dampBumpF: 7605,
+          dampFastBumpF: 4144,
+          dampReboundF: 7697,
+          dampFastReboundF: 4500,
+          dampBumpR: 10400,
+          dampFastBumpR: 3800,
+          dampReboundR: 13200,
+          dampFastReboundR: 5400,
+          tyrePressStaticF: 28,
+          tyrePressIdealF: 30,
+          tyrePressStaticR: 22,
+          tyrePressIdealR: 24,
+          compounds: ['VDC Semi Slick 235/285', 'VDC Semi Slick 245/285', 'VDC Semi Slick 255/285', 'VDC Semi Slick 265/285']
+        }
+      },
+      {
+        id: 'vdc6_nissan_350z_public',
+        name: 'Nissan 350Z (Z33)',
+        make: 'Nissan',
+        acdLoaded: false,
+        acdData: null
+      },
+      {
+        id: 'vdc6_nissan_370z_public',
+        name: 'Nissan 370Z (Z34)',
+        make: 'Nissan',
+        acdLoaded: false,
+        acdData: null
+      }
+    ];
+
+    function toggleFavoriteCar(id, event) {
+      if (event) event.stopPropagation();
+      const idx = favoriteCarIds.indexOf(id);
+      if (idx === -1) {
+        favoriteCarIds.push(id);
+        showToast('ADDED TO FAVORITES ★');
+      } else {
+        favoriteCarIds.splice(idx, 1);
+        showToast('REMOVED FROM FAVORITES');
+      }
+      try {
+        localStorage.setItem('wonka_vdc_favorites', JSON.stringify(favoriteCarIds));
+      } catch (e) {}
+      renderVdcCarList();
+    }
+
+    function setVdcFilter(filter) {
+      vdcFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.vdcFilter === filter);
+      });
+      renderVdcCarList();
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        if (btn.id === 'tab-btn-vdc-cars') {
+          btn.className = active
+            ? 'tab-btn px-3.5 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider text-white border border-neon-gold bg-neon-gold/25 transition'
+            : 'tab-btn px-3.5 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider text-neon-gold border border-neon-gold/40 bg-neon-gold/10 hover:bg-neon-gold/20 hover:text-white transition';
+          if (currentMode !== 'pro') btn.classList.add('hidden');
+        } else if (btn.id === 'header-btn-moza') {
+          btn.className = active
+            ? 'tab-btn px-3.5 py-2 rounded-xl font-mono text-[11px] font-extrabold uppercase tracking-wider transition text-white bg-gradient-to-r from-neon-pink/55 via-neon-purple/45 to-neon-cyan/55 border border-neon-cyan shadow-[0_0_24px_rgba(0,240,255,0.6)] flex items-center gap-1.5'
+            : 'tab-btn px-3.5 py-2 rounded-xl font-mono text-[11px] font-extrabold uppercase tracking-wider transition text-white bg-gradient-to-r from-neon-pink/30 via-neon-purple/25 to-neon-cyan/30 hover:from-neon-pink/45 hover:to-neon-cyan/45 border border-neon-cyan/70 shadow-[0_0_16px_rgba(0,240,255,0.35)] hover:shadow-[0_0_22px_rgba(255,42,133,0.45)] flex items-center gap-1.5';
+        } else {
+          btn.className = active
+            ? 'tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/50'
+            : 'tab-btn px-3 py-2 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wider transition text-zinc-400 hover:text-white border border-transparent';
+        }
+      });
+
+      document.querySelectorAll('.setup-panel').forEach(panel => {
+        if (tab === 'all') {
+          if (panel.dataset.section === 'vdc-cars' || panel.dataset.section === 'moza') {
+            panel.classList.add('hidden');
+          } else {
+            panel.classList.remove('hidden');
+          }
+        } else {
+          panel.classList.toggle('hidden', panel.dataset.section !== tab);
+        }
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnStreet = document.getElementById('mode-btn-street');
+      const btnPro = document.getElementById('mode-btn-pro');
+      const sidebarProTires = document.getElementById('sidebar-pro-tires');
+      const panelProTires = document.getElementById('panel-pro-tires');
+      const badgeF = document.getElementById('out-size-f-badge');
+      const badgeR = document.getElementById('out-size-r-badge');
+      const vdcTabBtn = document.getElementById('tab-btn-vdc-cars');
+      const modeBadge = document.getElementById('sidebar-mode-badge');
+
+      if (mode === 'street') {
+        btnStreet.className = 'px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition bg-neon-pink/20 text-white border border-neon-pink/60';
+        btnPro.className = 'px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition text-zinc-400 hover:text-white';
+        sidebarProTires.classList.add('hidden');
+        panelProTires.classList.add('hidden');
+        badgeF.classList.add('hidden');
+        badgeR.classList.add('hidden');
+        vdcTabBtn.classList.add('hidden');
+        modeBadge.textContent = 'Street CM';
+        modeBadge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-neon-pink/20 border border-neon-pink/50 text-neon-pink uppercase';
+        if (currentTab === 'vdc-cars') setTab('all');
+        setMozaProfile('street');
+        setGrip('low');
+      } else {
+        btnPro.className = 'px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/60';
+        btnStreet.className = 'px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition text-zinc-400 hover:text-white';
+        sidebarProTires.classList.remove('hidden');
+        sidebarProTires.classList.add('flex');
+        panelProTires.classList.remove('hidden');
+        badgeF.classList.remove('hidden');
+        badgeR.classList.remove('hidden');
+        vdcTabBtn.classList.remove('hidden');
+        modeBadge.textContent = 'VDC 6.0 Pro';
+        modeBadge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-neon-cyan/20 border border-neon-cyan/50 text-neon-cyan uppercase';
+        setMozaProfile('pro');
+        setGrip('high');
+        renderVdcCarList();
+      }
+      updateCalculations();
+    }
+
+    function setGrip(grip) {
+      currentGrip = grip;
+      document.getElementById('grip-val').textContent = grip.toUpperCase();
+      document.querySelectorAll('.grip-btn').forEach(btn => {
+        const active = btn.dataset.grip === grip;
+        if (active) {
+          btn.className = 'grip-btn py-1.5 rounded-lg font-mono text-[10px] font-bold border border-neon-pink bg-neon-pink/20 text-white transition';
+        } else {
+          btn.className = 'grip-btn py-1.5 rounded-lg font-mono text-[10px] font-bold border border-neon-border bg-black/40 text-zinc-400 hover:text-white transition';
+        }
+      });
+      updateCalculations();
+    }
+
+    function setProTire(side, value) {
+      if (side === 'front') {
+        proFrontTire = value;
+        document.getElementById('sidebar-front-tire').value = value;
+        document.getElementById('panel-front-tire').value = value;
+      } else {
+        proRearTire = value;
+        document.getElementById('sidebar-rear-tire').value = value;
+        document.getElementById('panel-rear-tire').value = value;
+      }
+      updateCalculations();
+    }
+
+    function setMozaSubTab(sub) {
+      document.querySelectorAll('.moza-sub-btn').forEach(btn => {
+        const active = btn.dataset.mozaSub === sub;
+        if (active) {
+          btn.className = 'moza-sub-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/50';
+        } else {
+          btn.className = 'moza-sub-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase text-zinc-400 hover:text-white border border-transparent';
+        }
+      });
+      document.getElementById('moza-sub-settings').classList.toggle('hidden', sub !== 'settings');
+      document.getElementById('moza-sub-eq').classList.toggle('hidden', sub !== 'eq');
+      document.getElementById('moza-sub-curve').classList.toggle('hidden', sub !== 'curve');
+    }
+
+    function setMozaProfile(profile) {
+      mozaProfile = profile;
+      const bStreet = document.getElementById('moza-prof-street');
+      const bPro = document.getElementById('moza-prof-pro');
+      if (profile === 'street') {
+        bStreet.className = 'px-3 py-1 rounded-lg font-mono text-[10px] font-bold uppercase bg-neon-pink/20 text-white border border-neon-pink/60';
+        bPro.className = 'px-3 py-1 rounded-lg font-mono text-[10px] font-bold uppercase text-zinc-400 hover:text-white';
+        document.getElementById('mz-angle').textContent = '900°';
+        document.getElementById('mz-intensity').textContent = '85%';
+        document.getElementById('mz-torque').textContent = '90%';
+        document.getElementById('mz-speed').textContent = '100%';
+        document.getElementById('mz-interp').textContent = '1';
+        document.getElementById('mz-damp').textContent = '25%';
+        document.getElementById('mz-fric').textContent = '10%';
+        document.getElementById('mz-inert').textContent = '150%';
+        document.getElementById('mz-sens-text').textContent = '6 / 10';
+        document.getElementById('mz-sens-bar').style.width = '60%';
+        document.getElementById('ac-ffb-gain').textContent = '65%';
+        document.getElementById('ac-ffb-road').textContent = '12%';
+        document.getElementById('ac-ffb-slip').textContent = '10%';
+      } else {
+        bPro.className = 'px-3 py-1 rounded-lg font-mono text-[10px] font-bold uppercase bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/60';
+        bStreet.className = 'px-3 py-1 rounded-lg font-mono text-[10px] font-bold uppercase text-zinc-400 hover:text-white';
+        document.getElementById('mz-angle').textContent = '900°';
+        document.getElementById('mz-intensity').textContent = '82%';
+        document.getElementById('mz-torque').textContent = '88%';
+        document.getElementById('mz-speed').textContent = '85%';
+        document.getElementById('mz-interp').textContent = '1';
+        document.getElementById('mz-damp').textContent = '34%';
+        document.getElementById('mz-fric').textContent = '14%';
+        document.getElementById('mz-inert').textContent = '180%';
+        document.getElementById('mz-sens-text').textContent = '5 / 10';
+        document.getElementById('mz-sens-bar').style.width = '50%';
+        document.getElementById('ac-ffb-gain').textContent = '50%';
+        document.getElementById('ac-ffb-road').textContent = '6%';
+        document.getElementById('ac-ffb-slip').textContent = '6%';
+      }
+    }
+
+    function renderVdcCarList() {
+      const grid = document.getElementById('vdc-car-grid');
+      if (!grid) return;
+      const query = (document.getElementById('vdc-car-search')?.value || '').toLowerCase();
+      const loadedCount = vdcCars.filter(c => c.acdLoaded).length;
+      document.getElementById('vdc-loaded-count').textContent = `${loadedCount} / ${vdcCars.length} DATA.ACD LOADED`;
+
+      const favCountEl = document.getElementById('vdc-fav-count');
+      if (favCountEl) favCountEl.textContent = favoriteCarIds.length;
+
+      const activeCar = vdcCars.find(c => c.id === selectedVdcCarId);
+      if (activeCar) {
+        document.getElementById('vdc-active-car-badge').textContent = activeCar.name;
+      }
+
+      const filtered = vdcCars.filter(c => {
+        const matchesQuery =
+          c.name.toLowerCase().includes(query) ||
+          c.id.toLowerCase().includes(query) ||
+          c.make.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (vdcFilter === 'loaded') return c.acdLoaded;
+        if (vdcFilter === 'missing') return !c.acdLoaded;
+        if (vdcFilter === 'favorites') return favoriteCarIds.includes(c.id);
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 font-mono text-xs text-zinc-400 bg-black/30 rounded-xl border border-dashed border-neon-border">
+          ${vdcFilter === 'favorites' ? 'No favorite cars yet. Click the ☆ star on any car card to save it here.' : 'No matching cars found.'}
+        </div>`;
+      } else {
+        grid.innerHTML = filtered.map(car => {
+          const isSelected = car.id === selectedVdcCarId;
+          const isFav = favoriteCarIds.includes(car.id);
+          const borderClass = isSelected
+            ? 'border-neon-cyan bg-neon-cyan/10 neon-glow-cyan'
+            : 'border-neon-border bg-black/50 hover:border-neon-pink/70';
+          const statusBadge = car.acdLoaded
+            ? `<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold">ACD LOADED</span>`
+            : `<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-400">NO DATA.ACD</span>`;
+          const starBtn = `<button type="button" onclick="toggleFavoriteCar('${car.id}', event)" title="${isFav ? 'Remove from Favorites' : 'Add to Favorites'}" class="text-sm leading-none px-1 transition ${isFav ? 'text-neon-gold drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]' : 'text-zinc-500 hover:text-neon-gold'}">${isFav ? '★' : '☆'}</button>`;
+          return `
+            <div onclick="selectVdcCar('${car.id}')" class="cursor-pointer text-left p-2.5 rounded-xl border transition ${borderClass}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-white truncate">${car.name}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${statusBadge}
+                  ${starBtn}
+                </div>
+              </div>
+              <div class="font-mono text-[9px] text-zinc-400 truncate">${car.id}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const detailBox = document.getElementById('vdc-acd-detail');
+      if (detailBox) {
+        if (activeCar && activeCar.acdLoaded && activeCar.acdData) {
+          const d = activeCar.acdData;
+          detailBox.classList.remove('hidden');
+          detailBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-400/20 pb-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-emerald-300 font-mono text-xs font-bold uppercase">${activeCar.name}</span>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold">ACD LOADED</span>
+              </div>
+              <span class="font-mono text-[10px] text-zinc-400">${d.mass} kg • WB ${d.wheelbase}m • CG ${(d.cgLocation * 100).toFixed(0)}% F • Steer ${d.steerLock}°</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-[10px]">
+              <div class="bg-black/50 rounded-lg p-2.5 border border-neon-border">
+                <div class="text-zinc-400 mb-1">DRIVETRAIN</div>
+                <div class="text-white">Final: <span class="text-neon-cyan">${d.finalDrive}</span></div>
+                <div class="text-zinc-300">Diff: ${d.diffPower}/${d.diffCoast}/${d.diffPreload}</div>
+              </div>
+              <div class="bg-black/50 rounded-lg p-2.5 border border-neon-border">
+                <div class="text-zinc-400 mb-1">SUSPENSION</div>
+                <div class="text-white">ARB: <span class="text-neon-cyan">${d.arbF}</span> / <span class="text-neon-pink">${d.arbR}</span></div>
+                <div class="text-zinc-300">Springs: ${d.springRateF} / ${d.springRateR}</div>
+              </div>
+              <div class="bg-black/50 rounded-lg p-2.5 border border-neon-border">
+                <div class="text-zinc-400 mb-1">ALIGNMENT</div>
+                <div class="text-white">Camber: ${d.camberF}° / +${d.camberR}°</div>
+                <div class="text-zinc-300">Damp F: ${d.dampBumpF}/${d.dampReboundF}</div>
+              </div>
+              <div class="bg-black/50 rounded-lg p-2.5 border border-neon-border">
+                <div class="text-zinc-400 mb-1">TYRES (PSI)</div>
+                <div class="text-white">F: ${d.tyrePressStaticF}/${d.tyrePressIdealF} • R: ${d.tyrePressStaticR}/${d.tyrePressIdealR}</div>
+                <div class="text-zinc-300 truncate">${d.compounds[0]}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          detailBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function selectVdcCar(id) {
+      selectedVdcCarId = id;
+      const car = vdcCars.find(c => c.id === id);
+      renderVdcCarList();
+      updateCalculations();
+      if (car) showToast(`SELECTED: ${car.name.toUpperCase()}`);
+    }
+
+    function updateCalculations() {
+      const style = parseInt(document.getElementById('style-slider').value, 10);
+      const styleLabel = style < 35 ? 'Smooth / Flow' : style > 65 ? 'Snappy / Chase' : 'Balanced';
+      document.getElementById('style-val').textContent = styleLabel;
+
+      const gripOffset = currentGrip === 'low' ? 1 : currentGrip === 'high' ? -1 : 0;
+
+      if (currentMode === 'street') {
+        latestSetup = {
+          mode: 'Street Car (CM Spec)',
+          car: 'Street Car Baseline',
+          compound: 'CG STREETS',
+          pressF: 25 + gripOffset,
+          pressR: 38 + (gripOffset * 2),
+          camberF: -4.5,
+          camberR: -0.2,
+          toeF: '-0.15°',
+          toeR: '+0.05°',
+          arbF: 15,
+          arbR: 5,
+          wrF: 95,
+          wrR: 62,
+          heightF: -50,
+          heightR: -40,
+          diffPwr: '100%',
+          diffCst: '60%',
+          diffPre: 45,
+          final: '3.75',
+          fuel: '10 L',
+          brakeBias: '62%',
+          dfBump: 20,
+          dfFBump: 8,
+          dfReb: 26,
+          dfFReb: 14,
+          drBump: 10,
+          drFBump: 4,
+          drReb: 24,
+          drFReb: 19
+        };
+      } else {
+        const activeCar = vdcCars.find(c => c.id === selectedVdcCarId);
+        const d = activeCar?.acdData;
+        const styleDelta = Math.round((style - 50) / 25); // -2 to +2 clicks
+        latestSetup = {
+          mode: 'Pro / Comp (VDC 6.0)',
+          car: activeCar ? activeCar.name : 'VDC 6.0 Pro Car',
+          compound: 'VDC Semi Slick',
+          frontSize: proFrontTire,
+          rearSize: proRearTire,
+          pressF: (d ? d.tyrePressStaticF : 28) + gripOffset,
+          pressR: (d ? d.tyrePressStaticR : 22) + gripOffset,
+          camberF: d ? d.camberF : -6.0,
+          camberR: d ? d.camberR : 1.9,
+          toeF: '-0.18°',
+          toeR: '+0.10°',
+          arbF: d ? Math.round(d.arbF / 1000) : 22,
+          arbR: d ? Math.round(d.arbR / 1000) : 9,
+          wrF: d ? Math.round(d.springRateF / 1000) : 104,
+          wrR: d ? Math.round(d.springRateR / 1000) : 47,
+          heightF: -65,
+          heightR: -55,
+          diffPwr: d ? d.diffPower : '100%',
+          diffCst: d ? d.diffCoast : '100%',
+          diffPre: d ? d.diffPreload : 0,
+          final: d ? String(d.finalDrive) : '3.19',
+          fuel: d ? `${d.fuel} L` : '10 L',
+          brakeBias: '64%',
+          dfBump: Math.max(0, Math.min(32, 20 + gripOffset)),
+          dfFBump: Math.max(0, Math.min(32, 8 - gripOffset)),
+          dfReb: Math.max(0, Math.min(32, 26 + styleDelta)),
+          dfFReb: Math.max(0, Math.min(32, 14 + styleDelta)),
+          drBump: Math.max(0, Math.min(32, 10 - gripOffset)),
+          drFBump: Math.max(0, Math.min(32, 4 - gripOffset)),
+          drReb: Math.max(0, Math.min(32, 24 - styleDelta)),
+          drFReb: Math.max(0, Math.min(32, 19 - styleDelta))
+        };
+      }
+
+      document.getElementById('sidebar-car-name').textContent = latestSetup.car;
+      document.getElementById('sidebar-car-meta').textContent = `${latestSetup.compound} • Final ${latestSetup.final} • Diff ${latestSetup.diffPwr}/${latestSetup.diffCst}/${latestSetup.diffPre}`;
+      document.getElementById('out-compound').textContent = latestSetup.compound;
+      document.getElementById('out-press-f').innerHTML = `${latestSetup.pressF} <span class="text-xs text-zinc-400">psi</span>`;
+      document.getElementById('out-press-r').innerHTML = `${latestSetup.pressR} <span class="text-xs text-zinc-400">psi</span>`;
+      document.getElementById('out-size-f-badge').textContent = proFrontTire;
+      document.getElementById('out-size-r-badge').textContent = proRearTire;
+      document.getElementById('out-camber-f').textContent = `${latestSetup.camberF.toFixed(1)}°`;
+      document.getElementById('out-camber-r').textContent = `${latestSetup.camberR >= 0 ? '+' : ''}${latestSetup.camberR.toFixed(1)}°`;
+      document.getElementById('out-toe-f').textContent = latestSetup.toeF;
+      document.getElementById('out-toe-r').textContent = latestSetup.toeR;
+      document.getElementById('out-arb').textContent = `${latestSetup.arbF} / ${latestSetup.arbR}`;
+      document.getElementById('out-wheelrate').textContent = `${latestSetup.wrF} / ${latestSetup.wrR}`;
+      document.getElementById('out-height').textContent = `${latestSetup.heightF} / ${latestSetup.heightR} mm`;
+      document.getElementById('out-diff-pwr').textContent = latestSetup.diffPwr;
+      document.getElementById('out-diff-cst').textContent = latestSetup.diffCst;
+      document.getElementById('out-diff-pre').textContent = latestSetup.diffPre;
+      document.getElementById('out-final-badge').textContent = `FINAL ${latestSetup.final}`;
+      document.getElementById('out-fuel').textContent = latestSetup.fuel;
+      document.getElementById('out-brake-bias').textContent = latestSetup.brakeBias;
+      document.getElementById('out-df-bump').textContent = latestSetup.dfBump;
+      document.getElementById('out-df-reb').textContent = latestSetup.dfReb;
+      document.getElementById('out-df-fbump').textContent = latestSetup.dfFBump;
+      document.getElementById('out-df-freb').textContent = latestSetup.dfFReb;
+      document.getElementById('out-dr-bump').textContent = latestSetup.drBump;
+      document.getElementById('out-dr-reb').textContent = latestSetup.drReb;
+      document.getElementById('out-dr-fbump').textContent = latestSetup.drFBump;
+      document.getElementById('out-dr-freb').textContent = latestSetup.drFReb;
+      document.getElementById('bar-df-bump').style.width = `${Math.min(100, (latestSetup.dfBump / 32) * 100)}%`;
+      document.getElementById('bar-df-fbump').style.width = `${Math.min(100, (latestSetup.dfFBump / 32) * 100)}%`;
+      document.getElementById('bar-df-reb').style.width = `${Math.min(100, (latestSetup.dfReb / 32) * 100)}%`;
+      document.getElementById('bar-df-freb').style.width = `${Math.min(100, (latestSetup.dfFReb / 32) * 100)}%`;
+      document.getElementById('bar-dr-bump').style.width = `${Math.min(100, (latestSetup.drBump / 32) * 100)}%`;
+      document.getElementById('bar-dr-fbump').style.width = `${Math.min(100, (latestSetup.drFBump / 32) * 100)}%`;
+      document.getElementById('bar-dr-reb').style.width = `${Math.min(100, (latestSetup.drReb / 32) * 100)}%`;
+      document.getElementById('bar-dr-freb').style.width = `${Math.min(100, (latestSetup.drFReb / 32) * 100)}%`;
+
+      // Update Quick Tune dynamic explanations
+      const styleInfo = document.getElementById('qt-style-info');
+      const gripInfo = document.getElementById('qt-grip-info');
+      const sugTitle = document.getElementById('qt-sug-title');
+      const sugWhy = document.getElementById('qt-sug-why');
+      const sugBadge = document.getElementById('qt-sug-badge');
+
+      if (styleInfo) {
+        if (style < 35) {
+          styleInfo.innerHTML = `<strong class="text-neon-cyan">What changes:</strong> Softens Front Rebound &amp; stiffens Rear Rebound slightly (in Pro mode) to slow weight transfer.<br><span class="text-zinc-400">Best for:</span> Wide, sweeping solo lines &amp; holding big smooth angles.`;
+        } else if (style > 65) {
+          styleInfo.innerHTML = `<strong class="text-neon-pink">What changes:</strong> Stiffens Front Rebound &amp; softens Rear Rebound (in Pro mode) for quicker flick-back.<br><span class="text-zinc-400">Best for:</span> Fast door-to-door tandems &amp; snappy chase adjustments.`;
+        } else {
+          styleInfo.innerHTML = `<strong class="text-white">What changes:</strong> Keeps Front &amp; Rear rebound at the factory VDC/Street baseline (0 click offset).<br><span class="text-zinc-400">Best for:</span> Learning a new car or track before fine-tuning transitions.`;
+        }
+      }
+
+      if (gripInfo) {
+        if (currentGrip === 'low') {
+          gripInfo.innerHTML = `<strong class="text-neon-pink">What changes:</strong> Raises Tire Pressure (F <span class="text-white">+1</span> / R <span class="text-white">+${currentMode === 'street' ? '2' : '1'} psi</span>), adds <span class="text-white">+1</span> Front Bump, softens Rear Bump <span class="text-white">-1</span>.<br><span class="text-zinc-400">Effect:</span> Helps tires break traction easier on lower-HP cars or slick/dusty tracks.`;
+        } else if (currentGrip === 'high') {
+          gripInfo.innerHTML = `<strong class="text-neon-cyan">What changes:</strong> Drops Tire Pressure (F <span class="text-white">-1</span> / R <span class="text-white">-${currentMode === 'street' ? '2' : '1'} psi</span>), softens Front Bump <span class="text-white">-1</span>, stiffens Rear Bump <span class="text-white">+1</span>.<br><span class="text-zinc-400">Effect:</span> Widens the contact patch for maximum forward drive &amp; chase speed.`;
+        } else {
+          gripInfo.innerHTML = `<strong class="text-white">What changes:</strong> Uses exact baseline cold pressures and damper clicks with <span class="text-white">0</span> surface offset.<br><span class="text-zinc-400">Effect:</span> Balanced slip angle and predictable breakaway on standard asphalt.`;
+        }
+      }
+
+      if (sugTitle && sugWhy && sugBadge) {
+        if (currentMode === 'street') {
+          sugBadge.textContent = 'STREET CM';
+          sugTitle.textContent = 'Try: Balanced + Low Grip';
+          sugWhy.textContent = 'Street cars have lower torque and softer sidewalls. Slightly higher rear pressure (40 psi) with a balanced damper setup lets the rear spin up effortlessly without snapping back during transitions.';
+        } else {
+          sugBadge.textContent = 'VDC 6.0 PRO';
+          sugTitle.textContent = 'Try: Snappy/Chase + High Grip';
+          sugWhy.textContent = 'VDC 6.0 cars run 1000+ HP on wide 265–285 semi-slicks. Lower pressures maximize forward drive out of corners, while slightly quicker rebound helps you react to the lead car in tight tandems.';
+        }
+      }
+    }
+
+    function diagnose(issue) {
+      document.querySelectorAll('.setup-panel').forEach(p => p.classList.remove('pulse-highlight'));
+      const tip = document.getElementById('diag-tip');
+      const clearBtn = document.getElementById('diag-clear-btn');
+      tip.classList.remove('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (issue === 'sluggish') {
+        document.getElementById('panel-dampers').classList.add('pulse-highlight');
+        document.getElementById('panel-alignment').classList.add('pulse-highlight');
+        tip.textContent = 'Increase Front Rebound slightly and move Rear Toe closer to 0.0° for faster side-to-side transitions.';
+      } else if (issue === 'snap') {
+        document.getElementById('panel-tyres').classList.add('pulse-highlight');
+        document.getElementById('panel-dampers').classList.add('pulse-highlight');
+        tip.textContent = 'Lower Rear Tire Pressure by 2–3 psi and soften Rear Bump to prevent sudden snap-back.';
+      } else {
+        document.getElementById('panel-alignment').classList.add('pulse-highlight');
+        document.getElementById('panel-tyres').classList.add('pulse-highlight');
+        tip.textContent = 'Add -0.5° more negative Front Camber or drop Front Tire Pressure by 2 psi for sharper mid-drift bite.';
+      }
+    }
+
+    function clearDiagnosis() {
+      document.querySelectorAll('.setup-panel').forEach(p => p.classList.remove('pulse-highlight'));
+      const tip = document.getElementById('diag-tip');
+      const clearBtn = document.getElementById('diag-clear-btn');
+      if (tip) {
+        tip.classList.add('hidden');
+        tip.textContent = '';
+      }
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function resetDefaults() {
+      document.getElementById('style-slider').value = 50;
+      setMode('street');
+      setTab('all');
+      showToast('RESET TO STREET CM SPEC');
+    }
+
+    function copySetupMarkdown() {
+      const s = latestSetup;
+      const tireSizeLine = currentMode === 'pro' ? `\n- **Tire Sizes:** Front ${s.frontSize} / Rear ${s.rearSize}` : '';
+      const md = `# ${s.mode} — ${s.car}\n\n## Tyres\n- **Compound:** ${s.compound}${tireSizeLine}\n- **Pressures:** Front ${s.pressF} psi / Rear ${s.pressR} psi\n\n## Alignment\n- **Camber:** Front ${s.camberF}° / Rear +${s.camberR}°\n- **Toe:** Front ${s.toeF} / Rear ${s.toeR}\n\n## Suspensions\n- **ARB:** Front ${s.arbF} / Rear ${s.arbR}\n- **Wheel Rate:** Front ${s.wrF} / Rear ${s.wrR}\n- **Height:** Front ${s.heightF} / Rear ${s.heightR}\n\n## Dampers\n- **Front (B / R / FB / FR):** ${s.dfBump} / ${s.dfReb} / ${s.dfFBump} / ${s.dfFReb}\n- **Rear (B / R / FB / FR):** ${s.drBump} / ${s.drReb} / ${s.drFBump} / ${s.drFReb}\n\n## Drivetrain\n- **Diff:** ${s.diffPwr} Power / ${s.diffCst} Coast / ${s.diffPre} Preload\n- **Final Gear:** ${s.final}\n`;
+      const textarea = document.createElement('textarea');
+      textarea.value = md;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('COPIED MARKDOWN SETUP');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('wonka_ac_theme');
+        if (savedTheme) setTheme(savedTheme);
+      } catch (e) {}
+      setTab('all');
+      setMozaProfile('street');
+      renderVdcCarList();
+      updateCalculations();
+    });
+  </script>
+</body>
+</html>
