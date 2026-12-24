@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wonka AC Tuner — Street &amp; VDC 6.0 Setup Hub</title>
+  <title>Wonka Tuner v0.01 — Street &amp; VDC 6.0 Setup Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -209,9 +209,10 @@
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-2">
-            WONKA AC TUNER
+            WONKA TUNER
+            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-neon-cyan/15 border border-neon-cyan/40 text-neon-cyan">v0.01</span>
           </h1>
-          <p class="font-mono text-[10px] text-zinc-400">Street CM Spec • VDC 6.0 Pro Pack • Moza R9 FFB</p>
+          <p class="font-mono text-[10px] text-zinc-400">Street Cars • VDC 6.0 Pro Pack • Moza R9 FFB</p>
         </div>
       </div>
 
@@ -220,7 +221,7 @@
         <div class="inline-flex p-1 rounded-xl bg-neon-panel border border-neon-border">
           <button id="mode-btn-street" type="button" onclick="setMode('street')"
             class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition bg-neon-pink/20 text-white border border-neon-pink/60">
-            Street (CM Spec)
+            Street Cars
           </button>
           <button id="mode-btn-pro" type="button" onclick="setMode('pro')"
             class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition text-zinc-400 hover:text-white">
@@ -259,7 +260,7 @@
         <div class="flex items-center justify-between gap-2 mb-2">
           <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-zinc-400">Active Spec</span>
           <span id="sidebar-mode-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-neon-pink/20 border border-neon-pink/50 text-neon-pink uppercase">
-            Street CM
+            Street Cars
           </span>
         </div>
         <div id="sidebar-car-name" class="text-sm font-bold text-white truncate">Street Car Baseline</div>
@@ -2018,7 +2019,7 @@
         badgeF.classList.add('hidden');
         badgeR.classList.add('hidden');
         vdcTabBtn.classList.add('hidden');
-        modeBadge.textContent = 'Street CM';
+        modeBadge.textContent = 'Street Cars';
         modeBadge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-neon-pink/20 border border-neon-pink/50 text-neon-pink uppercase';
         if (currentTab === 'vdc-cars') setTab('all');
         setMozaProfile('street');
@@ -2237,7 +2238,7 @@
 
       if (currentMode === 'street') {
         latestSetup = {
-          mode: 'Street Car (CM Spec)',
+          mode: 'Street Cars',
           car: 'Street Car Baseline',
           compound: 'CG STREETS',
           pressF: 25 + gripOffset,
@@ -2372,7 +2373,7 @@
 
       if (sugTitle && sugWhy && sugBadge) {
         if (currentMode === 'street') {
-          sugBadge.textContent = 'STREET CM';
+          sugBadge.textContent = 'STREET CARS';
           sugTitle.textContent = 'Try: Balanced + Low Grip';
           sugWhy.textContent = 'Street cars have lower torque and softer sidewalls. Slightly higher rear pressure (40 psi) with a balanced damper setup lets the rear spin up effortlessly without snapping back during transitions.';
         } else {
@@ -2419,7 +2420,7 @@
       document.getElementById('style-slider').value = 50;
       setMode('street');
       setTab('all');
-      showToast('RESET TO STREET CM SPEC');
+      showToast('RESET TO STREET CARS');
     }
 
     function copySetupMarkdown() {
